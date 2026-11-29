@@ -490,8 +490,8 @@ const wy=w=>String(w||'').replace(/^Because you (like|enjoyed) /,'');
 async function ctLoad(){try{if(CT.at&&Date.now()-CT.at<18e5)return;const q='/rest/v1/ag_game_totals?select=game,ms,players&limit=1000';let a;try{a=await api(q,{a:0})}catch{a=await api(q)}const d={};(Array.isArray(a)?a:[]).forEach(r=>{if(r.game&&+r.ms>0)d[r.game]={t:+r.ms,p:+r.players||0}});CT={at:Date.now(),d};try{localStorage.agct=JSON.stringify(CT)}catch{}PR=null;if($('#res')&&!document.activeElement?.matches?.('#q'))res()}catch{}}
 const tmOf=g=>((typeof TM!='undefined'&&TM[g.id])||{}).t||0;
 function cm(g){const c=CT.d&&CT.d[g.id],t=c?c.t:0,p=c?c.p:0,avg=p?t/p/6e4:0,e=(Math.min(avg/20,1)*p+2)/(p+5),age=g.date&&!up(g)?(Date.now()-new Date(g.date))/864e5:999;return{t,p,avg,e,age,has:!!c}}
-function trend(g){PR=PR||prof();const c=cm(g);return c.e*1.2+Math.log(1+c.p)/Math.log(1+(PR.mp||1))*.6+(c.age<90?(1-c.age/90)*1.2:0)}
-function prof(){const t={},c={};for(const x of G){const tm=tmOf(x),pl=P[x.id]||0,ret=pl?Math.min(tm/pl/6e5,1.5):0,k=Math.max(0,(L.has(x.id)?4:0)+Math.min(pl,6)*.4+Math.min(tm/36e5,4)*.6+ret*1.2-(pl>=2&&tm/pl<9e4?1:0));if(!k)continue;(x.tags||[]).forEach(a=>t[a]=(t[a]||0)+k);(x.cr||[x.dev]).forEach(a=>{if(a)c[a]=(c[a]||0)+k})}onbTags(t);const df={};G.forEach(x=>(x.tags||[]).forEach(a=>df[a]=(df[a]||0)+1));const mp=Math.max(1,...G.map(x=>(CT.d&&CT.d[x.id]||{}).p||0));return{t,c,df,mp,n:Object.keys(t).length,N:G.length||1}}
+function trend(g){PR=PR||prof();const c=cm(g);if(!c.has||c.p<1)return -1;return c.e*1.2+Math.log(1+c.p)/Math.log(1+PR.mp)*1.1+Math.log(1+c.t/6e4)/Math.log(1+PR.mt)*1.1+(c.age<90?(1-c.age/90)*.3:0)}
+function prof(){const t={},c={};for(const x of G){const tm=tmOf(x),pl=P[x.id]||0,ret=pl?Math.min(tm/pl/6e5,1.5):0,k=Math.max(0,(L.has(x.id)?4:0)+Math.min(pl,6)*.4+Math.min(tm/36e5,4)*.6+ret*1.2-(pl>=2&&tm/pl<9e4?1:0));if(!k)continue;(x.tags||[]).forEach(a=>t[a]=(t[a]||0)+k);(x.cr||[x.dev]).forEach(a=>{if(a)c[a]=(c[a]||0)+k})}onbTags(t);const df={};G.forEach(x=>(x.tags||[]).forEach(a=>df[a]=(df[a]||0)+1));const mp=Math.max(1,...G.map(x=>(CT.d&&CT.d[x.id]||{}).p||0)),mt=Math.max(6e4,...G.map(x=>(CT.d&&CT.d[x.id]||{}).t||0));return{t,c,df,mp,mt,n:Object.keys(t).length,N:G.length||1}}
 function rec(g){PR=PR||prof();const p=PR,tg=g.tags||[];let s=g.featured?.8:0,w='',b=0;
  for(const a of tg){const v=(p.t[a]||0)*Math.log(1+p.N/(p.df[a]||1))/Math.sqrt(tg.length||1);s+=v*.35;if(v>b){b=v;w=a}}
  for(const a of (g.cr||[g.dev])){if(a&&p.c[a])s+=Math.min(p.c[a],8)*.25}
@@ -555,7 +555,7 @@ let QT;const qsOf=(o,base)=>{const p=new URLSearchParams();if(o.q)p.set('q',o.q)
 function setQ(ch){location.hash=qsOf({q:F.q,cat:F.cat,st:F.st,lk:F.lk,sort:F.sort,...ch},'/')}
 function qSync(){clearTimeout(QT);QT=setTimeout(()=>{const u=qsOf(F,baseR());if(location.hash==u)return;history[/[?&]q=/.test(location.hash)?'replaceState':'pushState'](null,'',u)},350)}
 function heroTimer(){clearInterval(HT);HT=setInterval(()=>{if(!$('#hero'))return clearInterval(HT);if(HPAUSE)return;HPR+=100;const b=$('#hbar');if(b)b.style.width=Math.min(100,HPR/60)+'%';if(HPR>=6000)showHero(HI+1)},100)}
-function heroList(){const A=V(),R=A.filter(g=>!up(g)),out=[],add=g=>{if(g&&!out.includes(g))out.push(g)};PR=prof();const r=byRec(R);r.slice(0,3).forEach(add);add([...R].filter(g=>cm(g).age<90).sort((a,b)=>trend(b)-trend(a))[0]);add(byRec(A.filter(up))[0]);r.forEach(g=>{if(out.length<5)add(g)});byRec(A).forEach(g=>{if(out.length<5)add(g)});window.HL=out;return out}
+function heroList(){const A=V(),R=A.filter(g=>!up(g)),out=[],add=g=>{if(g&&!out.includes(g))out.push(g)};PR=prof();const r=byRec(R);r.slice(0,3).forEach(add);add([...R].filter(g=>cm(g).has&&cm(g).age<90).sort((a,b)=>trend(b)-trend(a))[0]);add(byRec(A.filter(up))[0]);r.forEach(g=>{if(out.length<5)add(g)});byRec(A).forEach(g=>{if(out.length<5)add(g)});window.HL=out;return out}
 function fbar(){const cnt={};V().forEach(g=>(g.tags||[]).forEach(t=>cnt[t]=(cnt[t]||0)+1));const cs=Object.keys(cnt).sort((a,b)=>a.localeCompare(b)),sel=F.cat?F.cat.split(','):[],top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b)).slice(0,10),chips=[...new Set([...sel,...top])];
  $('#fb').innerHTML=dd('cat','Category',[['','All'],...(sel.length>1?[[F.cat,sel.join(' + ')]]:[]),...cs.map(c=>[c,c])])+dd('st','Status',[['','All'],['rel','Released'],['up','Upcoming']])+dd('sort','Sort',[['rec','Recommended'],['rise','Rising'],['top','Most played'],['new','Newest'],['az','A to Z']]);
  const ico=p=>`<svg class="w-4 h-4 inline -mt-0.5 mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${SWI[p]}</svg>`;
@@ -568,8 +568,7 @@ function res(){const l=list(),R=V().filter(g=>!up(g)),af=F.q||F.cat||F.st||F.lk;
   o+=row('Recommended for you','Tuned to your likes, retention and favorites',tk(byRec(R),10));
   const lk=[...L].map(gm).filter(g=>g&&!RHIDE(g)).sort((a,b)=>tmOf(b)-tmOf(a))[0];
   if(lk)o+=row('Because you liked '+h(lk.title),'Closest matches by tags and creators',tk(related(lk).map(r=>gm(r.id)).filter(Boolean).filter(g=>!L.has(g.id)),10));
-  o+=row('Trending now','Where the community is spending time',tk([...R].sort((a,b)=>trend(b)-trend(a)),10));
-  o+=row('Rising stars','New games players keep coming back to',tk(R.filter(g=>cm(g).age<90).sort((a,b)=>trend(b)-trend(a)),10));
+  o+=row('Trending now','Where the community is spending time',tk(R.filter(g=>trend(g)>0).sort((a,b)=>trend(b)-trend(a)),10));
   o+=row('Upcoming for you','Add them to your wishlist to keep track',tk(byRec(V().filter(up)),10));
   o+=row('New releases','Fresh on the store',tk([...R].sort(byD),10));
   if(hasC){o+=row('Hidden gems','Small crowds, big engagement',tk(R.filter(g=>{const c=cm(g);return c.p<=PR.mp*.4&&c.e>.5&&!tmOf(g)}).sort((a,b)=>cm(b).e-cm(a).e),10));
