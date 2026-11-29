@@ -487,7 +487,9 @@ const cov=g=>g.cover||ph(g);
 let PR=null,CT={};try{CT=JSON.parse(localStorage.agct||'{}')}catch{}
 const wy=w=>String(w||'').replace(/^Because you (like|enjoyed) /,'');
 /* community playtime: ALL-TIME totals from the existing ag_game_totals table (game, ms, players), same source as Community > Top games */
-async function ctLoad(){try{if(CT.at&&Date.now()-CT.at<18e5)return;const q='/rest/v1/ag_game_totals?select=game,ms,players&limit=1000';let a;try{a=await api(q,{a:0})}catch{a=await api(q)}const d={};(Array.isArray(a)?a:[]).forEach(r=>{if(r.game&&+r.ms>0)d[r.game]={t:+r.ms,p:+r.players||0}});CT={at:Date.now(),d};try{localStorage.agct=JSON.stringify(CT)}catch{}PR=null;if($('#res')&&!document.activeElement?.matches?.('#q'))res()}catch{}}
+async function ctLoad(){try{if(CT.at&&CT.d&&Object.keys(CT.d).length&&Date.now()-CT.at<18e5)return;const B='https://iczsyubetvunvlblxquv.supabase.co',K0='sb_publishable_gSex7q0Zz2lGjjbet8GgTg_U41jirdY',q='/rest/v1/ag_game_totals?select=game,ms,players&limit=1000';let tok='';try{tok=(JSON.parse(localStorage.agacct||'null')||{}).at||''}catch{}
+ const get=async a=>{const r=await fetch(B+q,{headers:{apikey:K0,Authorization:'Bearer '+(a||K0)}});if(!r.ok)throw Error(r.status);return r.json()};let a=[];try{a=await get('')}catch{}if(!Array.isArray(a)||!a.length){try{if(tok)a=await get(tok)}catch{}}
+ const d={};(Array.isArray(a)?a:[]).forEach(r=>{if(r.game&&+r.ms>0)d[r.game]={t:+r.ms,p:+r.players||0}});CT={at:Date.now(),d};try{localStorage.agct=JSON.stringify(CT)}catch{}PR=null;if($('#res')&&!document.activeElement?.matches?.('#q'))res()}catch(e){console.warn('community totals',e)}}
 const tmOf=g=>((typeof TM!='undefined'&&TM[g.id])||{}).t||0;
 function cm(g){const c=CT.d&&CT.d[g.id],t=c?c.t:0,p=c?c.p:0,avg=p?t/p/6e4:0,e=(Math.min(avg/20,1)*p+2)/(p+5),age=g.date&&!up(g)?(Date.now()-new Date(g.date))/864e5:999;return{t,p,avg,e,age,has:!!c}}
 function trend(g){PR=PR||prof();const c=cm(g);if(!c.has||c.p<1)return -1;return c.e*1.2+Math.log(1+c.p)/Math.log(1+PR.mp)*1.1+Math.log(1+c.t/6e4)/Math.log(1+PR.mt)*1.1+(c.age<90?(1-c.age/90)*.3:0)}
