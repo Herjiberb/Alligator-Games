@@ -486,8 +486,8 @@ function ph(g,i=0){const c=g.color||`hsl(${Math.abs(hs(g.id||g.title||'x'))%360}
 const cov=g=>g.cover||ph(g);
 let PR=null,CT={};try{CT=JSON.parse(localStorage.agct||'{}')}catch{}
 const wy=w=>String(w||'').replace(/^Because you (like|enjoyed) /,'');
-/* community playtime: ALL-TIME totals via RPC ag_game_totals -> [{game,total_ms,players}] */
-async function ctLoad(){try{if(CT.at&&Date.now()-CT.at<18e5)return;const a=await api('/rest/v1/rpc/ag_game_totals',{m:'POST',b:{},a:0}),d={};(Array.isArray(a)?a:[]).forEach(r=>{const id=r.game||r.game_id||r.id;if(id)d[id]={t:+(r.total_ms||r.total||0),p:+(r.players||0)}});CT={at:Date.now(),d};try{localStorage.agct=JSON.stringify(CT)}catch{}PR=null;if($('#res')&&!document.activeElement?.matches?.('#q'))res()}catch{}}
+/* community playtime: ALL-TIME totals from the existing ag_game_totals table (game, ms, players), same source as Community > Top games */
+async function ctLoad(){try{if(CT.at&&Date.now()-CT.at<18e5)return;const q='/rest/v1/ag_game_totals?select=game,ms,players&limit=1000';let a;try{a=await api(q,{a:0})}catch{a=await api(q)}const d={};(Array.isArray(a)?a:[]).forEach(r=>{if(r.game&&+r.ms>0)d[r.game]={t:+r.ms,p:+r.players||0}});CT={at:Date.now(),d};try{localStorage.agct=JSON.stringify(CT)}catch{}PR=null;if($('#res')&&!document.activeElement?.matches?.('#q'))res()}catch{}}
 const tmOf=g=>((typeof TM!='undefined'&&TM[g.id])||{}).t||0;
 function cm(g){const c=CT.d&&CT.d[g.id],t=c?c.t:0,p=c?c.p:0,avg=p?t/p/6e4:0,e=(Math.min(avg/20,1)*p+2)/(p+5),age=g.date&&!up(g)?(Date.now()-new Date(g.date))/864e5:999;return{t,p,avg,e,age,has:!!c}}
 function trend(g){PR=PR||prof();const c=cm(g);return c.e*1.2+Math.log(1+c.p)/Math.log(1+(PR.mp||1))*.6+(c.age<90?(1-c.age/90)*1.2:0)}
@@ -1384,7 +1384,7 @@ mark=(n,i,on)=>{if(!S||!Y.ok[S.id])return;mk(O()[n],i,on);Y.ld=1;ys();clearTimeo
 if(S)pull().then(()=>{try{npRe()}catch{}}).catch(e=>console.warn('pull',e.message));
 async function push(min=1){if(!S||BUSY||!Y.ok[S.id])return;BUSY=1;LE='';try{const snap=cl(TM),x=dlt(snap);if(!Y.ld&&!Y.ad&&tot(x)<min)return;
  for(let i=0;i<3;i++){if(!CL||i)await pull();const n=cl(CL),dd={};for(const id in x)if(x[id].t>0&&Object.keys(dd).length<50)dd[id]=[Math.round(x[id].t),CL.g[id]?.t>0?0:1];add(n.g,x);const o0=cl(O());n.k=mrg(o0.k,n.k);n.f=mrg(o0.f,n.f);n.a=mA(n.a||{},GA());
-  const r=await api('/rest/v1/rpc/ag_push',{m:'POST',b:{p_z:await zip(enc(n)),p_rev:REV,p_total:tot(n.g),p_games:Object.values(n.g).filter(e=>e.t>0).length,p_likes:n.k.length,p_d:dd}});if(r>0)api('/rest/v1/rpc/ag_report_games',{m:'POST',b:{p_g:Object.fromEntries(Object.entries(n.g).filter(([,e])=>e.t>0).map(([k,e])=>[k,e.t]))}}).catch(()=>{});
+  const r=await api('/rest/v1/rpc/ag_push',{m:'POST',b:{p_z:await zip(enc(n)),p_rev:REV,p_total:tot(n.g),p_games:Object.values(n.g).filter(e=>e.t>0).length,p_likes:n.k.length,p_d:dd}});
   if(r>0){CL=n;REV=r;Y.pm=snap;sub(O().k,o0.k);sub(O().f,o0.f);Y.ld=pend()?1:0;Y.ad=0;ys();CC.clear();return}}}catch(e){LE=e.message;console.warn('sync',e.message)}finally{BUSY=0}}
 async function lk(){if(!CL)await pull();const ga=GA();let df=0;for(const g in ga)for(const i in ga[g])if(!CL.a[g]?.[i])df=1;if(df)Y.ad=1;mA(ga,CL.a);try{localStorage.agach=JSON.stringify(ga)}catch{}
  const first=!Y.lk[S.id],o=O();let ch=0;
