@@ -26,7 +26,7 @@ const vw=()=>{const n=cl(CL||{g:{},k:[],a:{}});add(n.g,dlt(TM));n.k=[...L];retur
 async function pull(){const r=await api(`/rest/v1/ag_stats?select=z,rev&user_id=eq.${S.id}`);if(r[0]){CL=dec(await unz(r[0].z));REV=r[0].rev}else{CL={g:{},k:[],a:{}};REV=0}}
 async function push(min=1){if(!S||BUSY||!Y.ok[S.id])return;BUSY=1;try{const snap=cl(TM),x=dlt(snap);if(!Y.ld&&!Y.ad&&tot(x)<min)return;
  for(let i=0;i<3;i++){if(!CL||i)await pull();const n=cl(CL);add(n.g,x);if(Y.ld)n.k=[...L];n.a=mA(n.a||{},AGA);
-  const r=await api('/rest/v1/rpc/ag_push',{m:'POST',b:{p_z:await zip(enc(n)),p_rev:REV,p_total:tot(n.g),p_games:Object.values(n.g).filter(e=>e.t>0).length,p_likes:n.k.length}});
+  const r=await api('/rest/v1/rpc/ag_push',{m:'POST',b:{p_z:await zip(enc(n)),p_rev:REV,p_total:tot(n.g),p_games:Object.values(n.g).filter(e=>e.t>0).length,p_likes:n.k.length}});if(r>0)api('/rest/v1/rpc/ag_report_games',{m:'POST',b:{p_g:Object.fromEntries(Object.entries(n.g).filter(([,e])=>e.t>0).map(([k,e])=>[k,e.t]))}}).catch(()=>{});
   if(r>0){CL=n;REV=r;Y.pm=snap;Y.ld=0;Y.ad=0;ys();CC.clear();return}}}catch(e){console.warn('sync',e.message)}finally{BUSY=0}}
 async function lk(){let df=0;for(const g in AGA)for(const i in AGA[g])if(!CL.a[g]?.[i])df=1;if(df)Y.ad=1;mA(AGA,CL.a);try{localStorage.agach=JSON.stringify(AGA)}catch{}
  const first=!Y.lk[S.id],t=new Set(Y.ld&&!first?L:CL.k);if(first){L.forEach(i=>t.add(i));Y.ld=1}
