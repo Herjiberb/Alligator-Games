@@ -487,9 +487,13 @@ const cov=g=>g.cover||ph(g);
 let PR=null,CT={};try{CT=JSON.parse(localStorage.agct||'{}')}catch{}
 const wy=w=>String(w||'').replace(/^Because you (like|enjoyed) /,'');
 /* community playtime: ALL-TIME totals from the existing ag_game_totals table (game, ms, players), same source as Community > Top games */
-async function ctLoad(){try{if(CT.at&&CT.d&&Object.keys(CT.d).length&&Date.now()-CT.at<18e5)return;const B='https://iczsyubetvunvlblxquv.supabase.co',K0='sb_publishable_gSex7q0Zz2lGjjbet8GgTg_U41jirdY',q='/rest/v1/ag_game_totals?select=game,ms,players&limit=1000';let tok='';try{tok=(JSON.parse(localStorage.agacct||'null')||{}).at||''}catch{}
- const get=async a=>{const r=await fetch(B+q,{headers:{apikey:K0,Authorization:'Bearer '+(a||K0)}});if(!r.ok)throw Error(r.status);return r.json()};let a=[];try{a=await get('')}catch{}if(!Array.isArray(a)||!a.length){try{if(tok)a=await get(tok)}catch{}}
- const d={};(Array.isArray(a)?a:[]).forEach(r=>{if(r.game&&+r.ms>0)d[r.game]={t:+r.ms,p:+r.players||0}});CT={at:Date.now(),d};try{localStorage.agct=JSON.stringify(CT)}catch{}PR=null;$$('.hstw').forEach(e=>{const g=gm(e.dataset.g);if(g)e.innerHTML=hstIn(g)});if($('#res')&&!document.activeElement?.matches?.('#q'))res()}catch(e){console.warn('community totals',e)}}
+async function ctLoad(){try{
+ if(CT.at&&CT.d&&Object.keys(CT.d).length&&Date.now()-CT.at<18e5)return;
+ const q='/rest/v1/ag_game_totals?select=game,ms,players&limit=1000';let a=[];
+ if(window.AGX&&typeof window.AGX.api==='function')a=await window.AGX.api(q);
+ else{const r=await fetch('https://iczsyubetvunvlblxquv.supabase.co'+q,{headers:{apikey:'sb_publishable_gSex7q0Zz2lGjjbet8GgTg_U41jirdY'},cache:'no-store'});if(!r.ok)throw Error('ag_game_totals returned '+r.status);a=await r.json()}
+ const d={};(Array.isArray(a)?a:[]).forEach(r=>{if(r.game&&+r.ms>0)d[r.game]={t:+r.ms,p:+r.players||0}});CT={at:Date.now(),d};try{localStorage.agct=JSON.stringify(CT)}catch{}PR=null;$$('.hstw').forEach(e=>{const g=gm(e.dataset.g);if(g)e.innerHTML=hstIn(g)});if($('#res')&&!document.activeElement?.matches?.('#q'))res()
+ }catch(e){console.warn('community totals',e)}}
 const tmOf=g=>((typeof TM!='undefined'&&TM[g.id])||{}).t||0;
 function cm(g){const c=CT.d&&CT.d[g.id],t=c?c.t:0,p=c?c.p:0,avg=p?t/p/6e4:0,e=(Math.min(avg/20,1)*p+2)/(p+5),age=g.date&&!up(g)?(Date.now()-new Date(g.date))/864e5:999;return{t,p,avg,e,age,has:!!c}}
 function trend(g){PR=PR||prof();const c=cm(g);if(!c.has||c.p<1)return -1;return c.e*1.2+Math.log(1+c.p)/Math.log(1+PR.mp)*1.1+Math.log(1+c.t/6e4)/Math.log(1+PR.mt)*1.1+(c.age<90?(1-c.age/90)*.3:0)}
@@ -1071,7 +1075,7 @@ document.addEventListener('input',e=>{if(e.target.id=='dlq'){const q=e.target.va
 async function render(){natBody();clearInterval(HT);clearInterval(FT);clearInterval(FPT);clearInterval(BT);if(WL){WL.release().catch(()=>{});WL=null}LF='';setFav(FURL);modal();document.title='Alligator Games';const r0=location.hash.slice(1)||'/',qi=r0.indexOf('?'),r=qi<0?r0:r0.slice(0,qi),QP=new URLSearchParams(qi<0?'':r0.slice(qi+1));if(r!='/editor')EDOK=false;if(r=='/up'||r=='/lib'){location.replace('#/?'+(r=='/up'?'st=up':'lk=1'));return}
  if(r=='/editor')ed();else if(r.startsWith('/play/'))await play(r.slice(6));
  else if(r.startsWith('/game/')){const g=gm(r.slice(6));if(g)document.title=g.title;shell(r,gpage(g));obs();if(g&&!up(g))fillStg(g.id)}
- else if(r=='/stats')shell(r,STATS());else if(r=='/ach')shell(r,ACHPAGE());else if(r=='/settings')shell(r,setpage());else if(r=='/ratings')shell(r,RGUIDE());else if(r=='/creators')shell(r,crlist());else if(r.startsWith('/creator/'))shell(r,cpage(r.slice(9)));
+ else if(r=='/stats')shell(r,STATS());else if(r=='/ach')shell(r,typeof window.ACHPAGE==='function'?window.ACHPAGE():'<div class="pn p-6 text-center text-[var(--mu)]">Achievements are loading. Please refresh if this message remains.</div>');else if(r=='/settings')shell(r,setpage());else if(r=='/ratings')shell(r,RGUIDE());else if(r=='/creators')shell(r,crlist());else if(r.startsWith('/creator/'))shell(r,cpage(r.slice(9)));
  else if(r=='/lib')shell(r,`<div class="max-w-[1280px] mx-auto px-5 py-6"><h1 class="text-3xl font-extrabold mb-4">Liked and wishlisted</h1>${L.size?`<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-5 gap-4 ${NAT()?'natgrid':''}">${G.filter(g=>L.has(g.id)&&!RHIDE(g)).map(g=>card(g)).join('')}</div>`:'<p class="text-[var(--mu)]">Nothing here yet. Tap the heart on a game to save it.</p>'}</div>`);
  else if(r=='/account'||r=='/community'||r.startsWith('/u/')){shell(r,'<div id="acc"></div>');window.ACC?ACC(r):$('#acc').innerHTML='<p class="p-8 text-center">account.js did not load. Upload it next to index.html and refresh.</p>'}
  else{F.q=QP.get('q')||'';F.cat=QP.get('cat')||'';F.sort=QP.get('sort')||'rec';F.st=QP.get('st')||'';F.lk=QP.get('lk')||'';
@@ -1219,7 +1223,7 @@ function achUnlock(gid,id){const a=ACH().find(x=>x.game==gid&&x.id==id);if(!a||a
  const d=document.createElement('div');d.className='achpop';d.innerHTML=`<img src="${h(a.img||'')}" onerror="this.style.visibility='hidden'"><div><div class="t">Achievement unlocked · +${+a.tokens||0} GGG</div><b>${h(a.name)}</b></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),4500);if(location.hash=='#/ach')render();return true}
 window.addEventListener('message',e=>{const d=e.data;if(d&&d.ag=='unlock'&&typeof d.id=='string'&&CUR&&gm(CUR)&&(gm(CUR).ai||ACH().some(a=>a.game==CUR))&&e.source===$('#gf')?.contentWindow)achUnlock(CUR,d.id)});
 const achHook=w=>{try{const f=id=>achUnlock(CUR,String(id));w.__ag=w.__ag||{};w.__ag.unlock=f;w.__ag.hasAchievement=id=>!!achU(CUR,String(id))}catch{}};
-var ACHPAGE=function(){return''};
+window.ACHPAGE=function(){return''};
 NAVI['/ach']='<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a4 4 0 0 0 4 4M16 6h4v1a4 4 0 0 1-4 4M12 13v4M8 20h8M10 17h4"/>';
 SWI['/ach']=NAVI['/ach'];
 /* ---- Achievements v2: tabs (Mine/Friends/Shared), rarity %, game-page scroller ---- */
@@ -1260,7 +1264,7 @@ function achShared(){const X=window.AGX;if(!X||!X.S())return achSign('Sign in to
  blk=(t,l,k)=>`<h2 class="font-bold mb-2 mt-4">${t} <span class="text-[var(--mu)] font-normal text-sm">${l.length}</span></h2><div class="pn p-4">${l.length?l.map(a=>{const nm=fr.filter(u=>achHas(u,a)).map(u=>'@'+h(u.name));return`<div class="flex items-center gap-3 py-2 border-b border-[var(--ln)] last:border-0">${achImg(a,k,'w-12 h-12 flex-none')}<div class="flex-1 min-w-0"><b class="block truncate">${h(a.name)}</b><div class="text-xs text-[var(--mu)]">${h(a.desc||'')}</div><div class="text-[11px] text-[var(--ac)] truncate">${nm.join(', ')}</div>${achStat(a)}</div></div>`}).join(''):'<div class="text-sm text-[var(--mu)]">Nothing here yet.</div>'}</div>`;
  return blk('Unlocked by you and friends',both,1)+blk('Friends have, you don\'t yet',chase,0)}
 const achBody=()=>achTabs()+(ACHS.t=='friends'?achFriends():ACHS.t=='shared'?achShared():achMine());
-ACHPAGE=function(){const A=ACH(),head=`<h1 class="text-3xl font-extrabold mb-1">Achievements</h1><p class="text-[var(--mu)] mb-4">Earned in Alligator Integrated games. Each one pays out GGG-Tokens (Gator Good Game Tokens). Sign in to sync, see friends and global rarity.</p>`;
+window.ACHPAGE=function(){const A=ACH(),head=`<h1 class="text-3xl font-extrabold mb-1">Achievements</h1><p class="text-[var(--mu)] mb-4">Earned in Alligator Integrated games. Each one pays out GGG-Tokens (Gator Good Game Tokens). Sign in to sync, see friends and global rarity.</p>`;
  let b;try{b=A.length?achBody():'<div class="pn p-10 text-center text-[var(--mu)]">No achievements exist yet. When integrated games add them, they will show up here.</div>'}catch(e){b=`<div class="pn p-6 text-[var(--mu)]">Could not draw achievements: ${h(e.message)}</div>`}
  if(A.length)achLoad().then(()=>{const el=$('#achbody');if(el&&location.hash=='#/ach')el.innerHTML=achBody()});
  return`<div class="max-w-[1000px] mx-auto px-4 md:px-5 py-6">${head}<div id="achbody">${b}</div></div>`};
