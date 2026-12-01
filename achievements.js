@@ -13,6 +13,17 @@ window.AG_ACHIEVEMENTS = [
   { id:'smooth-march', game:'thanksgiving-blast', name:'Smooth March', desc:'Get 10,000 or more score on Easy Mode in Turkey Trot.', img:'achievements/smooth-march.png', tokens:5 },
   { id:'space-elite', game:'thanksgiving-blast', name:'Space Elite', desc:'Get 30,000 or more score on Hard Mode in Space Turkey.', img:'achievements/space-elite.png', tokens:25 },
   { id:'gobbles-unheard', game:'thanksgiving-blast', name:'Gobbles Unheard', desc:'Get 30,000 or more score on Normal Mode in Space Turkey.', img:'achievements/gobbles-unheard.png', tokens:15 },
+   // Gatorade Boil
+  { id:'citrus-sweeper', game:'gatorade-boil', name:'Citrus Sweeper', desc:'Complete all 3 Easy levels in Gatorade Boil.', img:'achievements/citrus-sweeper.png', tokens:5 },
+  { id:'hydration-nation', game:'gatorade-boil', name:'Hydration Nation', desc:'Complete all 3 Normal levels in Gatorade Boil.', img:'achievements/hydration-nation.png', tokens:10 },
+  { id:'pucker-up', game:'gatorade-boil', name:'Pucker Up', desc:'Complete all 3 Hard levels in Gatorade Boil.', img:'achievements/pucker-up.png', tokens:20 },
+  { id:'hazmat-certified', game:'gatorade-boil', name:'Hazmat Certified', desc:'Complete all 3 Insane levels in Gatorade Boil.', img:'achievements/hazmat-certified.png', tokens:40 },
+  { id:'literally-boiling', game:'gatorade-boil', name:'Literally Boiling', desc:'Complete all 3 Demon levels in Gatorade Boil.', img:'achievements/literally-boiling.png', tokens:75 },
+  { id:'mildly-shaken', game:'gatorade-boil', name:'Mildly Shaken', desc:'Complete all 3 Easy maps in DiZy Maps.', img:'achievements/mildly-shaken.png', tokens:5 },
+  { id:'motion-sickness', game:'gatorade-boil', name:'Motion Sickness', desc:'Complete all 3 Normal maps in DiZy Maps.', img:'achievements/motion-sickness.png', tokens:15 },
+  { id:'vertigo-veteran', game:'gatorade-boil', name:'Vertigo Veteran', desc:'Complete all 3 Hard maps in DiZy Maps.', img:'achievements/vertigo-veteran.png', tokens:35 },
+  { id:'brain-smoothie', game:'gatorade-boil', name:'Brain Smoothie', desc:'Complete all 3 Insane maps in DiZy Maps.', img:'achievements/brain-smoothie.png', tokens:60 },
+  { id:'the-dizzy-devil', game:'gatorade-boil', name:'The Dizzy Devil', desc:'Complete all 3 Demon maps in DiZy Maps.', img:'achievements/the-dizzy-devil.png', tokens:100 },
    // Sanguine Descent
   { id:'sleuth-slaughter', game:'sanguine-descent', name:'Sleuth Slaughter', desc:'Slaughter the basically innocent and helpless sky baby. Seems pretty messed up, especially for how easy it was...', img:'achievements/sleuth-slaughter.png', tokens:3 },
   { id:'lettuce-landlord', game:'sanguine-descent', name:'Lettuce Landlord', desc:'Conquer the green monarch and prove that even the gentlest-looking nightmare can be brought to heel.', img:'achievements/lettuce-landlord.png', tokens:10 },
