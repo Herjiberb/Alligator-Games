@@ -321,7 +321,7 @@ body.swp{font-size:13px;line-height:1.25}
 .swp #hero .hs p{-webkit-line-clamp:2}
 .swp #hero .hs .flex-col>.flex-wrap:last-child{margin-top:2px!important;gap:6px!important}
 }
-.achpop{position:fixed;z-index:9999;left:50%;transform:translateX(-50%);bottom:24px;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:#10201a;border:1px solid #f5c542;box-shadow:0 8px 30px #000a;color:#fff;animation:achin .4s}.achpop img{width:44px;height:44px;border-radius:8px;object-fit:cover}.achpop .t{font-size:11px;color:#f5c542}@keyframes achin{from{transform:translate(-50%,40px);opacity:0}}</style><script src="achievements.js"></script>
+#gach{min-width:0;width:100%;max-width:100%;overflow:hidden;box-sizing:border-box}#gach #gachs{max-width:100%;width:100%;overflow-x:auto;overscroll-behavior-x:contain}#gach #gachs>*{flex:0 0 220px;max-width:220px}.grid>*,.gl>*,.ga>*{min-width:0}.achpop{position:fixed;z-index:9999;left:50%;transform:translateX(-50%);bottom:24px;display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:#10201a;border:1px solid #f5c542;box-shadow:0 8px 30px #000a;color:#fff;animation:achin .4s}.achpop img{width:44px;height:44px;border-radius:8px;object-fit:cover}.achpop .t{font-size:11px;color:#f5c542}@keyframes achin{from{transform:translate(-50%,40px);opacity:0}}</style><script src="achievements.js" onload="window.dispatchEvent(new Event('agach'))" onerror="if(!this.dataset.r){var n=document.createElement('script');n.dataset.r=1;n.src='achievements.js?'+Date.now();n.onload=this.onload;document.head.appendChild(n)}"></script>
 </head><body><div id="app"></div><div id="toast"></div><div id="modal"></div>
 <script>
 let EDOK=false;localStorage.removeItem('ag_ed');
@@ -606,7 +606,7 @@ function res(){const l=list(),R=V().filter(g=>!up(g)),af=F.q||F.cat||F.st||F.lk;
   if(lk)o+=row('Because you liked '+h(lk.title),'Closest matches by tags and creators',tk(related(lk).map(r=>gm(r.id)).filter(Boolean).filter(g=>!L.has(g.id)),10));
   o+=row('Trending now','Where the community is spending time',tk(R.filter(g=>trend(g)>0).sort((a,b)=>trend(b)-trend(a)),10));
   o+=row('Upcoming for you','Add them to your wishlist to keep track',tk(byRec(V().filter(up)),10));
-  o+=row('New releases','Fresh on the store',tk([...R].sort(byD),10));
+  o+=row('New releases','Fresh on the store',[...R].sort(byD).slice(0,10));
   if(hasC){o+=row('Hidden gems','Small crowds, big engagement',tk(R.filter(g=>{const c=cm(g);return c.p<=PR.mp*.4&&c.e>.5&&!tmOf(g)}).sort((a,b)=>cm(b).e-cm(a).e),10));
    o+=row('Deep dives','Players stay a long time',tk(R.filter(g=>cm(g).avg>=15).sort((a,b)=>cm(b).avg-cm(a).avg),10));
    o+=row('Quick plays','Good for a short break',tk(R.filter(g=>cm(g).has&&cm(g).avg>0&&cm(g).avg<6&&cm(g).p>=3).sort((a,b)=>cm(b).p-cm(a).p),10))}
@@ -1218,6 +1218,7 @@ const AIT=()=>`<div class="rounded-xl border border-[#3ddc8455] bg-[#3ddc8412] p
 
 /* ---------- Achievements ---------- */
 let AGA={};try{AGA=JSON.parse(localStorage.agach||'{}')}catch{}
+window.addEventListener('agach',()=>{try{if(/^#\/(ach|game\/)/.test(location.hash))render()}catch{}});if(!window.AG_ACHIEVEMENTS)setTimeout(()=>{try{if(window.AG_ACHIEVEMENTS&&/^#\/(ach|game\/)/.test(location.hash))render()}catch{}},1500);
 const ACH=()=>window.AG_ACHIEVEMENTS||[],achU=(gid,id)=>AGA[gid]&&AGA[gid][id],achEarned=()=>ACH().filter(a=>achU(a.game,a.id)),achTok=l=>l.reduce((t,a)=>t+(+a.tokens||0),0);
 function achUnlock(gid,id){const a=ACH().find(x=>x.game==gid&&x.id==id);if(!a||achU(gid,id))return false;(AGA[gid]=AGA[gid]||{})[id]=Date.now();try{localStorage.agach=JSON.stringify(AGA)}catch{}
  const d=document.createElement('div');d.className='achpop';d.innerHTML=`<img src="${h(a.img||'')}" onerror="this.style.visibility='hidden'"><div><div class="t">Achievement unlocked · +${+a.tokens||0} GGG</div><b>${h(a.name)}</b></div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),4500);if(location.hash=='#/ach')render();return true}
