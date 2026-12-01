@@ -11,6 +11,8 @@ window.AG_ACHIEVEMENTS = [
   { id:'long-hard-trot', game:'thanksgiving-blast', name:'Long Hard Trot', desc:'Get 10,000 or more score on Hard Mode in Turkey Trot.', img:'achievements/long-hard-trot.png', tokens:25 },
   { id:'tough-trek', game:'thanksgiving-blast', name:'Tough Trek', desc:'Get 10,000 or more score on Normal Mode in Turkey Trot.', img:'achievements/tough-trek.png', tokens:15 },
   { id:'smooth-march', game:'thanksgiving-blast', name:'Smooth March', desc:'Get 10,000 or more score on Easy Mode in Turkey Trot.', img:'achievements/smooth-march.png', tokens:5 },
+  { id:'space-elite', game:'thanksgiving-blast', name:'Space Elite', desc:'Get 30,000 or more score on Hard Mode in Space Turkey.', img:'achievements/space-elite.png', tokens:25 },
+  { id:'gobbles-unheard', game:'thanksgiving-blast', name:'Gobbles Unheard', desc:'Get 30,000 or more score on Normal Mode in Space Turkey.', img:'achievements/gobbles-unheard.png', tokens:15 },
    // Sanguine Descent
   { id:'sleuth-slaughter', game:'sanguine-descent', name:'Sleuth Slaughter', desc:'Slaughter the basically innocent and helpless sky baby. Seems pretty messed up, especially for how easy it was...', img:'achievements/sleuth-slaughter.png', tokens:3 },
   { id:'lettuce-landlord', game:'sanguine-descent', name:'Lettuce Landlord', desc:'Conquer the green monarch and prove that even the gentlest-looking nightmare can be brought to heel.', img:'achievements/lettuce-landlord.png', tokens:10 },
