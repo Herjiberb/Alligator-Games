@@ -10,9 +10,21 @@ const st=document.createElement('style');st.textContent='.ai{width:100%;padding:
 /* ---- http ---- */
 async function api(p,o={}){const hd={apikey:K,'Content-Type':'application/json',...o.h};if(o.a!==0&&S){await fresh();hd.Authorization='Bearer '+S.at}
  const r=await fetch(U+p,{method:o.m||'GET',headers:hd,body:o.b?JSON.stringify(o.b):undefined,keepalive:true}),t=await r.text();let j;try{j=t?JSON.parse(t):null}catch{j=t}
+ if(r.status==401&&o.a!==0&&S&&!o.r){await fresh(1);return api(p,{...o,r:1})}
  if(!r.ok)throw new Error(j?.msg||j?.message||j?.error_description||'Error '+r.status);return j}
 const setS=j=>{S={at:j.access_token,rt:j.refresh_token,ex:j.expires_at||Date.now()/1e3+j.expires_in,id:j.user?.id||S.id,un:j.user?.user_metadata?.username||S?.un,em:j.user?.email||S?.em};sv('agacct',S)};
-async function fresh(){if(S.ex>Date.now()/1e3+60)return;const r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.rt})});if(!r.ok&&r.status<500){S=null;sv('agacct',null);throw new Error('Session expired. Sign in again.')}if(!r.ok)throw new Error('Offline');setS(await r.json())}
+let RP=null;const slp=ms=>new Promise(r=>setTimeout(r,ms));
+async function fresh(force){if(!S)return;if(!force&&S.ex>Date.now()/1e3+120)return;if(RP)return RP;
+ const go=async()=>{const now=()=>Date.now()/1e3,st=ld('agacct',null);if(st&&st.id==S.id&&(st.rt!=S.rt||st.ex>S.ex)){S=st;if(!force&&S.ex>now()+120)return}
+  for(let i=0;i<3;i++){let r;try{r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.rt})})}catch{await slp(800*(i+1));continue}
+   if(r.ok){setS(await r.json());return}
+   if(r.status==400||r.status==401||r.status==403){const s2=ld('agacct',null);if(s2&&s2.rt!=S.rt){S=s2;if(S.ex>now()+60)return;continue}S=null;sv('agacct',null);throw new Error('Session expired. Sign in again.')}
+   await slp(800*(i+1))}
+  throw new Error('Offline')};
+ RP=(navigator.locks?navigator.locks.request('ag-refresh',go):go()).finally(()=>{RP=null});return RP}
+/* keep the session alive and in step across tabs */
+setInterval(()=>{if(S)fresh().catch(()=>{})},6e5);
+addEventListener('storage',e=>{if(e.key=='agacct'){const n=ld('agacct',null);if(n&&S&&n.id==S.id&&n.ex>=S.ex)S=n}});
 const cached=async p=>{const c=CC.get(p);if(c&&Date.now()-c.t<18e4)return c.v;const v=await api(p);CC.set(p,{t:Date.now(),v});return v};
 /* ---- compression: deflate-raw + base64 ---- */
 const zip=async o=>{const u=new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
@@ -57,10 +69,10 @@ async function lk(){if(!CL)await pull();const ga=GA();let df=0;for(const g in ga
  if(fv.length)try{localStorage.agonbd='1'}catch{}
  Y.lk[S.id]=1;Y.ld=pend()?1:0;ys();return ch}
 const ask=n=>modal(`<h2 class="text-xl font-extrabold mb-2">Sync this device?</h2><p class="text-sm text-[var(--mu)] mb-4">This device has <b class="text-white">${fmtT(n)}</b> of play time from before you signed in. Sync it to <b class="text-white">@${h(S.un)}</b>? It is marked as synced and can never be counted twice. Progress is not included.</p><div class="flex gap-2"><button class="btn" data-a="ays">Sync it</button><button class="btn" data-a="ayn">Don't sync</button></div>`);
-async function started(j){setS(j);await pull();await lk();const x=dlt(TM),n=tot(x);
- if(n>0&&!Y.ok[S.id])ask(n);
+let AUTO=0;async function started(j,auto){AUTO=auto?1:0;setS(j);await pull();await lk();const x=dlt(TM),n=tot(x);
+ if(n>0&&!Y.ok[S.id]&&!AUTO&&Object.keys(Y.ok).some(k=>k!=S.id))ask(n);
  else{Y.ok[S.id]=1;ys();push()}
- toast('Signed in as @'+S.un);render()}
+ AUTO=0;toast('Signed in as @'+S.un+(tot(dlt(TM))>0||Y.ld?' · syncing':''));render()}
 /* ---- hooks into the main app ---- */
 const _S=typeof STATS=='function'?STATS:null;if(_S)STATS=function(){if(!S||!CL)return _S();const r=TM;TM=vw().g;try{return _S()}finally{TM=r}};
 window.acctNote=()=>S?'Synced to your account @'+h(S.un)+'.':'Stored on this device. <a href="#/account" class="underline text-[var(--ac)]">Sign in</a> to sync across devices.';
@@ -166,11 +178,12 @@ Object.assign(A,{amode:(t,d)=>{AM=d.v;ACC('/account')},
  aup:()=>busy(async()=>{const un=val('un'),dob=val('dob'),sx=val('sx'),pw=$('#p').value;if(!/^[A-Za-z0-9_]{3,20}$/.test(un))throw Error('Username: 3-20 letters, numbers or _');if(!val('fn')||!val('ln'))throw Error('Enter your first and last name');if(!dob)throw Error('Enter your date of birth');if(!sx)throw Error('Choose male or female');if(pw.length<8)throw Error('Password needs 8+ characters');if(age(dob)<13)throw Error('Accounts are for ages 13 and up');
   if(!await api('/rest/v1/rpc/ag_username_free',{m:'POST',a:0,b:{p:un}}))throw Error('That username is taken');
   const j=await api('/auth/v1/signup',{m:'POST',a:0,b:{email:val('e'),password:pw,data:{ag:'1',username:un,first:val('fn'),last:val('ln'),dob,sex:sx,country:val('co')}}});
-  if(j.access_token)await started(j);else{AM='in';toast('Account created. Turn off "Confirm email" in Supabase, then sign in.');ACC('/account')}}),
+  let sj=j;if(!sj.access_token){try{sj=await api('/auth/v1/token?grant_type=password',{m:'POST',a:0,b:{email:val('e'),password:pw}})}catch{sj=null}}
+  if(sj&&sj.access_token)await started(sj,1);else{AM='in';toast('Account created. Confirm your email (or turn off "Confirm email" in Supabase), then sign in.');ACC('/account')}}),
  ays:()=>{modal();Y.ok[S.id]=1;ys();lk().then(()=>push()).then(()=>toast(LE?'Sync failed: '+LE:'Play time synced'))},ayn:()=>{modal();Y.ok[S.id]=1;Y.pm=cl(TM);ys();lk().then(()=>push())},
  asyncnow:()=>busy(async()=>{Y.ok[S.id]=1;ys();await lk();await push();toast(LE?'Sync failed: '+(/Slow down/.test(LE)?'try again in 20 seconds':LE):'Synced');ACC('/account')}),
  asave:()=>busy(async()=>{const o={Prefer:'return=minimal'};await api(`/rest/v1/ag_profiles?id=eq.${S.id}`,{m:'PATCH',h:o,b:{username:val('un'),bio:val('bio')||null,is_public:$('#pub').checked,show_playing:$('#shp').checked}});await api(`/rest/v1/ag_private?id=eq.${S.id}`,{m:'PATCH',h:o,b:{first_name:val('fn'),last_name:val('ln'),sex:val('sx'),country:val('co')||null}});S.un=val('un');sv('agacct',S);Y.sp=$('#shp').checked?1:0;ys();if(!Y.sp)nowSend(null);toast('Saved');go()}),
- aout:async()=>{await nowSend(null);try{await api('/auth/v1/logout',{m:'POST'})}catch{}await push();S=null;CL=null;FOL=null;sv('agacct',null);toast('Signed out');location.hash='#/account';render()},
+ aout:async()=>{await nowSend(null);try{await api('/auth/v1/logout?scope=local',{m:'POST'})}catch{}await push();S=null;CL=null;FOL=null;sv('agacct',null);toast('Signed out');location.hash='#/account';render()},
  adel:()=>busy(async()=>{if(!confirm('Permanently delete your account and synced stats? This device keeps its own local stats.'))return;await api('/rest/v1/rpc/ag_delete_me',{m:'POST',b:{}});S=null;CL=null;Y.ok={};Y.lk={};Y.pm=cl(TM);ys();sv('agacct',null);toast('Account deleted');render()}),
  afol:(t,d)=>busy(async()=>{const id=d.id;if(FOL.has(id)){await api(`/rest/v1/ag_follows?follower=eq.${S.id}&followee=eq.${id}`,{m:'DELETE'});FOL.delete(id)}else{await api('/rest/v1/ag_follows',{m:'POST',h:{Prefer:'return=minimal'},b:{follower:S.id,followee:id}});FOL.add(id)}CC.clear();t.className='chip '+(FOL.has(id)?'on':'');t.textContent=FOL.has(id)?'Following':'Follow'}),
  ctab:(t,d)=>{CS.t=d.v;CS.o=0;ACC('/community')},cmore:()=>{CS.o+=20;fill(1)},aopen:()=>{$('#agb')?.remove();location.hash='#/account'},ahide:()=>$('#agb')?.remove()});
@@ -181,7 +194,7 @@ Object.assign(A,{afol:(t,d)=>busy(async()=>{const id=d.id;if(FOL.has(id)){await 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPres()});setInterval(()=>{if(!document.hidden)refreshPres(1)},6e4);
 const _nv=NAVI;NAVI['/community']='<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.5.7 4 2.5 4 6"/>';
 /* ---- boot: refresh from cloud, nudge signed-out users every 3 days ---- */
-setTimeout(async()=>{if(S){try{await pull();try{npRe()}catch{}refreshPres(1);if(!Y.ok[S.id]){const n=tot(dlt(TM));if(n>0)ask(n);else{Y.ok[S.id]=1;ys()}}if(Y.ok[S.id]){await lk();push();if($('#stb,main')&&/^#\/(stats|lib|ach)?$/.test(location.hash))render()}}catch(e){console.warn(e.message)}return}
+setTimeout(async()=>{if(S){try{await pull();try{npRe()}catch{}refreshPres(1);if(!Y.ok[S.id]){const n=tot(dlt(TM));if(n>0&&Object.keys(Y.ok).some(k=>k!=S.id))ask(n);else{Y.ok[S.id]=1;ys()}}if(Y.ok[S.id]){await lk();push();if($('#stb,main')&&/^#\/(stats|lib|ach)?$/.test(location.hash))render()}}catch(e){console.warn(e.message)}return}
  if(Date.now()-(Y.nag||0)<2592e5||/^#\/(play|editor|account)/.test(location.hash))return;Y.nag=Date.now();ys();
  document.body.insertAdjacentHTML('beforeend',`<div id="agb" class="pn p-4 agb"><div class="flex gap-2 items-center mb-2"><span class="w-8 h-8 block">${LOGO}</span><b>Free Alligator account</b></div><div class="text-xs text-[var(--mu)] mb-3">Sync stats and likes across devices, follow players and compare games.</div><div class="flex gap-2"><button class="btn" data-a="aopen">Get started</button><button class="chip" data-a="ahide">Later</button></div></div>`)},4000);
 })();
