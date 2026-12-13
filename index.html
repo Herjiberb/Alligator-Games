@@ -400,13 +400,14 @@ function padNorm(p){try{const v=((/(?:Vendor:\s*|^)([0-9a-f]{4})/i.exec(p.id)||[
  B.forEach((b,i)=>{if(v=='054c'&&i==12)put(16,b);else if(v=='054c'&&i==13)return;else if(i<16)put(i,b)});
  if(raw<=12||!B[12]){const h=A.find((x,i)=>i>=4&&(x>1.2||PH.some(q=>Math.abs(x-q)<.02)));if(h!==undefined&&h<1.2){const k=PH.findIndex(q=>Math.abs(h-q)<.02);(PHD[k]||[]).forEach(i=>put(i,1))}}
  return{id:p.id,index:p.index,connected:p.connected,timestamp:p.timestamp,mapping:'standard',axes:ax,buttons:nb,vibrationActuator:p.vibrationActuator||null,hapticActuators:p.hapticActuators||[]}}catch{return p}}
-function padPatch(w){try{if(!w||w.__pp)return;const n=w.navigator;if(!n||!n.getGamepads)return;const og=navigator.getGamepads.bind(navigator);w.__pp=1;const f=function(){let a;try{a=[...og()]}catch{return[]}while(a.length<4)a.push(null);return a.map(p=>p&&padMask(p.mapping!=='standard'?padNorm(p):p))};try{Object.defineProperty(n,'getGamepads',{value:f,configurable:true,writable:true})}catch{n.getGamepads=f}}catch{}}
+function padPatch(w){try{vcHook(w);if(!w||w.__pp)return;const n=w.navigator;if(!n||!n.getGamepads)return;const og=navigator.getGamepads.bind(navigator);w.__pp=1;const f=function(){let a;try{a=[...og()]}catch{return[]}while(a.length<4)a.push(null);return a.map(p=>p&&vcMask(padMask(p.mapping!=='standard'?padNorm(p):p)))};try{Object.defineProperty(n,'getGamepads',{value:f,configurable:true,writable:true})}catch{n.getGamepads=f}}catch{}}
 function padSync(){const f=$('#gf');if(!f)return;try{const w=f.contentWindow;padPatch(w);if(!w.__pc)w.__pc=new Set();for(const p of(navigator.getGamepads?.()||[])){if(p&&!w.__pc.has(p.index)){w.__pc.add(p.index);try{w.dispatchEvent(new GamepadEvent('gamepadconnected',{gamepad:p}))}catch{}}}}catch{}}
 setInterval(()=>{if($('#gf'))padSync()},1000);
 addEventListener('gamepadconnected',e=>{if($('#gf')){toast('Controller connected: '+String(e.gamepad.id).replace(/\s*\(.*$/,'').slice(0,40));padSync()}});
 addEventListener('gamepaddisconnected',e=>{const f=$('#gf');if(!f)return;try{const w=f.contentWindow;w.__pc?.delete(e.gamepad.index);w.dispatchEvent(new GamepadEvent('gamepaddisconnected',{gamepad:e.gamepad}))}catch{}});
 /* ---- controller navigation + Alligator Keys on-screen keyboard ---- */
 document.head.insertAdjacentHTML('beforeend',`<style>
+.padmode,.padmode *{cursor:none!important}
 .padmode .padf{outline:3px solid var(--ac)!important;outline-offset:3px;scroll-margin:100px 40px 150px;box-shadow:0 0 0 8px color-mix(in srgb,var(--ac) 22%,transparent),0 0 28px color-mix(in srgb,var(--ac) 45%,transparent)!important;animation:padp 1.3s ease-in-out infinite}
 @keyframes padp{50%{outline-color:color-mix(in srgb,var(--ac) 55%,#fff)}}
 html:has(#gf) #padh,html:has(#gf) #osk,html:has(#gf) #pcur{display:none!important}#pcur{position:fixed;left:0;top:0;z-index:96;pointer-events:none;display:none;width:30px;height:30px;margin:-4px 0 0 -4px;filter:drop-shadow(0 2px 5px #000c) drop-shadow(0 0 7px color-mix(in srgb,var(--ac) 70%,transparent));transition:scale .12s}#pcur svg{display:block;transform-origin:4px 4px;transition:transform .12s}#pcur.hv svg{transform:scale(1.25) rotate(-8deg)}#pcur.dn svg{transform:scale(.8)}.padmode:not(.oskon) #pcur{display:block}#padh{position:fixed;left:50%;translate:-50% 0;bottom:calc(88px + env(safe-area-inset-bottom));transition:bottom .2s;max-width:96vw;overflow:hidden;z-index:65;display:none;gap:14px;padding:7px 16px;border-radius:99px;background:color-mix(in srgb,var(--pn) 90%,transparent);border:1px solid var(--ln);backdrop-filter:blur(12px);color:var(--mu);font-size:12px;font-weight:600;pointer-events:none;white-space:nowrap;box-shadow:0 8px 24px #0009}
@@ -487,25 +488,70 @@ function padAct(){if(oskOn())return oskKey(PN.cur);const c=padTarget();const k=$
  if(t=='TEXTAREA'||(t=='INPUT'&&/^(text|search|password|email|url|tel|number|)$/.test(ty)))oskOpen(c);else if(t=='SELECT'){c.selectedIndex=(c.selectedIndex+1)%c.options.length;c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}));toast(c.options[c.selectedIndex].text)}
  else if(ty=='range'){const r=c.getBoundingClientRect(),f=Math.min(1,Math.max(0,(PN.x-r.left)/r.width));c.value=+(c.min||0)+f*((+c.max||100)-(+c.min||0));c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}else c.click()}
 function padBack(){if(oskOn())return;const d=document.querySelector('.dd.open');if(d)return d.classList.remove('open');if(/^#?\/?(\?.*)?$/.test(location.hash))return;history.back()}
+/* ---- virtual cursor for games: auto for games without controller support, opt-in API (window.__ag.cursor) for flagged games ---- */
+const VC={f:null,on:false,user:true,x:0,y:0,speed:700,map:{0:0,1:2,7:0,6:2},dispatch:true,mask:false,wheel:true,axes:'left',h:null,hid:false,vis:true,btn:0,tg:null,lt:0,auto:false};
+document.body.insertAdjacentHTML('beforeend','<div id="vcur" style="position:fixed;left:0;top:0;z-index:55;pointer-events:none;display:none;width:30px;height:30px;margin:-4px 0 0 -4px;filter:drop-shadow(0 2px 5px #000c)"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 3l15 7.5-6.3 1.9L10.4 19z" fill="var(--ac)" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>');
+const vcAct=()=>VC.on&&(VC.auto?VC.user:true);
+function vcMask(p){try{if(!VC.mask||!vcAct()||!p)return p;return{id:p.id,index:p.index,connected:p.connected,timestamp:p.timestamp,mapping:p.mapping,axes:p.axes.map(()=>0),buttons:[...p.buttons].map(()=>({pressed:false,touched:false,value:0})),vibrationActuator:p.vibrationActuator||null,hapticActuators:p.hapticActuators||[]}}catch{return p}}
+function vcHook(w){try{if(!w||w.__vch)return;w.__vch=1;w.__ag=w.__ag||{};const num=v=>+v||0;
+ w.__ag.cursor={
+  enable(o){VC.auto=false;VC.on=true;if(o)this.config(o)},
+  disable(){VC.auto=false;VC.on=false},
+  isActive(){return vcAct()},
+  config(o){o=o||{};if('speed'in o)VC.speed=Math.max(50,num(o.speed));if('dispatch'in o)VC.dispatch=!!o.dispatch;if('maskPad'in o)VC.mask=!!o.maskPad;if('wheel'in o)VC.wheel=!!o.wheel;if(o.axes==='left'||o.axes==='right')VC.axes=o.axes;if('visible'in o)VC.vis=!!o.visible;if(o.buttons&&typeof o.buttons=='object'){VC.map={};for(const k in o.buttons){const v=o.buttons[k];if(v===null||v===false)continue;VC.map[+k]=v=='left'?0:v=='middle'?1:v=='right'?2:+v}}},
+  setPos(x,y){VC.x=num(x);VC.y=num(y);VC.hid=false},
+  getPos(){return{x:VC.x,y:VC.y}},
+  setVisible(b){VC.vis=!!b},
+  setButtons(m){this.config({buttons:m})},
+  onInput(fn){VC.h=typeof fn=='function'?fn:null},
+  click(btn){vcClick(btn||0)},
+ };
+ try{w.dispatchEvent(new w.Event('ag-cursor-ready'))}catch{}}catch{}}
+function vcFire(w,type,btn,extra){try{const d=w.document,el=d.elementFromPoint(VC.x,VC.y)||d.body,bm=VC.btn,o=Object.assign({bubbles:true,cancelable:true,composed:true,view:w,clientX:VC.x,clientY:VC.y,screenX:VC.x,screenY:VC.y,button:btn,buttons:bm},extra||{}),po=Object.assign({pointerId:1,pointerType:'mouse',isPrimary:true,width:1,height:1},o);
+ const pm={mousedown:'pointerdown',mouseup:'pointerup',mousemove:'pointermove',mouseover:'pointerover'}[type];if(pm&&w.PointerEvent)el.dispatchEvent(new w.PointerEvent(pm,po));
+ el.dispatchEvent(type=='wheel'?new w.WheelEvent('wheel',o):new w.MouseEvent(type,o));return el}catch{}}
+function vcEmit(t,btn,extra){const w=VC.f.contentWindow;if(VC.h){try{if(VC.h({type:t,x:VC.x,y:VC.y,button:btn,...(extra||{})})===false)return}catch{}}if(!VC.dispatch)return;
+ const el=vcFire(w,t=='move'?'mousemove':t=='down'?'mousedown':t=='up'?'mouseup':t,btn,extra);if(t=='move'){if(el!==VC.tg){const p=VC.tg;VC.tg=el;try{if(p)p.dispatchEvent(new w.MouseEvent('mouseout',{bubbles:true,view:w,clientX:VC.x,clientY:VC.y}));el.dispatchEvent(new w.MouseEvent('mouseover',{bubbles:true,view:w,clientX:VC.x,clientY:VC.y}))}catch{}}}
+ if(t=='down'){try{w.focus();el&&el.focus&&el.focus({preventScroll:true})}catch{}}}
+function vcClick(btn){VC.btn|=1<<btn;vcEmit('down',btn);VC.btn&=~(1<<btn);vcEmit('up',btn);if(VC.dispatch){const w=VC.f.contentWindow;vcFire(w,btn==2?'contextmenu':btn==1?'auxclick':'click',btn)}}
+function vcTick(b,a,pb,now){const f=$('#gf');if(!f)return;
+ if(VC.f!==f){VC.f=f;VC.on=false;VC.auto=false;VC.user=true;VC.h=null;VC.hid=false;VC.vis=true;VC.speed=700;VC.map={0:0,1:2,7:0,6:2};VC.dispatch=true;VC.mask=false;VC.wheel=true;VC.axes='left';VC.tg=null;VC.btn=0;VC.lt=now;VC.x=innerWidth/2;VC.y=innerHeight/2;VC.sync=0}
+ let w,d;try{w=f.contentWindow;d=w.document;if(!d||!d.documentElement)return}catch{return}
+ vcHook(w);
+ if(!d.__vcl){d.__vcl=1;d.addEventListener('mousemove',e=>{if(e.isTrusted)VC.hid=true},true);const st=d.createElement('style');st.textContent='html[data-vc],html[data-vc] *{cursor:none!important}';(d.head||d.documentElement).appendChild(st)}
+ const g=gm(CUR);if(g&&!g.ctl&&!VC.sync){VC.sync=1;VC.auto=true;VC.on=true;VC.mask=true;VC.dispatch=true}
+ const dt=Math.min(.05,Math.max(0,(now-VC.lt)/1000));VC.lt=now;const cu=$('#vcur');
+ if(!vcAct()){if(cu)cu.style.display='none';d.documentElement.removeAttribute('data-vc');return}
+ const ev=i=>b[i]&&!pb[i],up=i=>!b[i]&&pb[i];
+ if(VC.auto&&ev(11)){VC.user=!VC.user;toast('Game cursor '+(VC.user?'on':'off')+' (R3)');return}
+ const ax=VC.axes=='right'?[a[2],a[3]]:[a[0],a[1]],mg=Math.hypot(ax[0],ax[1]),R=f.getBoundingClientRect();
+ if(mg>.16){const k=Math.min(1,(mg-.16)/.8),sp=VC.speed*(.06+k*k*1.4)*dt;VC.x=Math.min(R.width-1,Math.max(0,VC.x+ax[0]/mg*sp));VC.y=Math.min(R.height-1,Math.max(0,VC.y+ax[1]/mg*sp));VC.hid=false;vcEmit('move',0,{movementX:ax[0]/mg*sp,movementY:ax[1]/mg*sp})}
+ for(const k in VC.map){const bt=VC.map[k];if(ev(k)){VC.hid=false;VC.btn|=1<<bt;vcEmit('down',bt)}else if(up(k)){VC.btn&=~(1<<bt);vcEmit('up',bt);if(VC.dispatch&&!VC.h)vcFire(w,bt==2?'contextmenu':bt==1?'auxclick':'click',bt)}}
+ if(VC.wheel&&VC.axes=='left'&&Math.abs(a[3])>.3){vcEmit('wheel',0,{deltaY:a[3]*900*dt*2,deltaMode:0})}
+ const show=VC.vis&&!VC.hid;if(cu){cu.style.display=show?'block':'none';cu.style.transform=`translate(${R.left+VC.x}px,${R.top+VC.y}px)`}
+ if(show)d.documentElement.setAttribute('data-vc','1');else d.documentElement.removeAttribute('data-vc')}
+function padScroll(a,b){const dt=PN.dt||.016,m=Math.abs(a[3]);let t=PN.et||0;if(m>.12){const k=(m-.12)/.88;t+=Math.sign(a[3])*Math.pow(k,2)*1900}if(b[6]||b[7])t+=(b[7]?1:-1)*1100;
+ PN.sv=(PN.sv||0)+(t-(PN.sv||0))*(1-Math.exp(-dt*(t?14:20)));if(Math.abs(PN.sv)<4&&!t){PN.sv=0;PN.sy=null;return}
+ const mx=Math.max(0,document.documentElement.scrollHeight-innerHeight);if(PN.sy==null||Math.abs(scrollY-PN.sy)>2.5)PN.sy=scrollY;PN.sy=Math.min(mx,Math.max(0,PN.sy+PN.sv*dt));scrollTo({top:PN.sy,behavior:'instant'})}
 function padRead(){const b=Array(17).fill(0),a=[0,0,0,0];for(let p of navigator.getGamepads?.()||[]){if(!p||!p.connected)continue;if(p.mapping!='standard')p=padNorm(p);p.buttons.forEach((x,i)=>{if(i<17&&(x.pressed||x.value>.5))b[i]=1});p.axes.slice(0,4).forEach((v,i)=>{if(Math.abs(v)>Math.abs(a[i]))a[i]=v})}return{b,a}}
 function padHintPos(){const p=$('#padh');if(!p||!PN.on)return;const t=Math.min(innerHeight,...[...document.querySelectorAll('.np,.bn,.pbar,.edbar')].map(x=>x.getBoundingClientRect()).filter(x=>x.height>0&&x.top<innerHeight).map(x=>x.top));p.style.bottom=(innerHeight-t+10)+'px'}
 setInterval(padHintPos,400);
 function padMode(v){const h=document.documentElement;if(v==PN.on)return;PN.on=v;h.classList.toggle('padmode',!!v);if(v)setTimeout(padHintPos,0);$('#padh')?.classList.toggle('on',!!v);if(!v){PN.cur?.classList.remove('padf');padRing(null)}}
 let PMX=0,PMY=0;addEventListener('mousemove',e=>{if(Math.abs(e.clientX-PMX)+Math.abs(e.clientY-PMY)>6)padMode(0);PMX=e.clientX;PMY=e.clientY},{passive:true});addEventListener('touchstart',()=>padMode(0),{passive:true});addEventListener('keydown',e=>{if(!oskOn())padMode(0)});
-setInterval(()=>{try{const{b,a}=padRead(),now=performance.now(),pb=PN.pb;
+(function padLoop(){requestAnimationFrame(padLoop);try{const{b,a}=padRead(),now=performance.now(),pb=PN.pb;
  if(PN.bind){const B=PN.bind;b.forEach((x,i)=>{if(x)B.s.add(i)});if(!b.some(x=>x)&&B.s.size){PEX={b:[...B.s].slice(0,4).sort((x,y)=>x-y),t:PEX.t};localStorage.agpadexit=JSON.stringify(PEX);PN.bind=null;const e=$('#padexit');if(e)e.textContent=padExName();toast('Exit bind set: '+padExName())}PN.pb=b;return}
- if($('#gf')){padMode(0);if(PEX.b.length&&PEX.b.every(i=>b[i])){PN.combo=PN.combo||now;if(now-PN.combo>=PEX.t){PN.combo=0;$('[data-a=exit]')?.click()}}else PN.combo=0;PN.pb=b;return}
- const any=b.some(x=>x)||a.some(x=>Math.abs(x)>.55);if(any&&!PN.on){padMode(1);if(!oskOn()){PN.pb=b;return}}
+ if($('#gf')){padMode(0);vcTick(b,a,pb,now);if(PEX.b.length&&PEX.b.every(i=>b[i])){PN.combo=PN.combo||now;if(now-PN.combo>=PEX.t){PN.combo=0;$('[data-a=exit]')?.click()}}else PN.combo=0;PN.pb=b;return}
+ PN.dt=Math.min(.05,Math.max(.001,(now-(PN.lt||now))/1000));PN.lt=now;const any=b.some(x=>x)||a.some(x=>Math.abs(x)>.55);if(any&&!PN.on){padMode(1);if(!oskOn()){PN.pb=b;return}}
  if(!PN.on)return;if(oskOn()){padRing(null);const cur=PN.cur;if(cur&&cur.isConnected){const r=cur.getBoundingClientRect();PN.lr={x:r.left+r.width/2,y:r.top+r.height/2}}}
  const ev=i=>b[i]&&!pb[i],st=oskOn(),dirs={u:b[12]||st&&a[1]<-.55,d:b[13]||st&&a[1]>.55,l:b[14]||st&&a[0]<-.55,r:b[15]||st&&a[0]>.55},V={u:[0,-1],d:[0,1],l:[-1,0],r:[1,0]};
  for(const k in dirs){if(!dirs[k]){delete PN.hold[k];continue}const h=PN.hold[k];if(!h||now-h.t>(h.f?(oskOn()?120:110):380)){PN.hold[k]={t:now,f:!!h};padMove(...V[k])}}
  if(oskOn()){if(ev(0))padAct();if(ev(1))oskBs();if(ev(3))oskIns(' ');if(ev(2))oskClose(0);if(ev(9))oskClose(1);if(ev(4))oskMv(-1);if(ev(5))oskMv(1);if(ev(10)){OSK.sh=(OSK.sh+1)%3;OSK.layer='abc';oskDraw(1)}if(ev(11)){OSK.layer=OSK.layer=='abc'?'sym':'abc';oskDraw(1)}}
- else{const mg=Math.hypot(a[0],a[1]);if(mg>.16){const k=Math.min(1,(mg-.16)/.8),sp=2+k*k*26,ux=a[0]/mg,uy=a[1]/mg;PN.x=Math.min(innerWidth-2,Math.max(2,PN.x+ux*sp));PN.y=Math.min(innerHeight-2,Math.max(2,PN.y+uy*sp));if(PN.y<90&&uy<-.3)scrollBy(0,-6-k*16);if(PN.y>innerHeight-130&&uy>.3)scrollBy(0,6+k*16)}
+ else{const mg=Math.hypot(a[0],a[1]);if(mg>.16){const k=Math.min(1,(mg-.16)/.8),sp=(2+k*k*26)*PN.dt*60,ux=a[0]/mg,uy=a[1]/mg;PN.x=Math.min(innerWidth-2,Math.max(2,PN.x+ux*sp));PN.y=Math.min(innerHeight-2,Math.max(2,PN.y+uy*sp));if(PN.y<90&&uy<-.3)PN.et=-(360+k*960);if(PN.y>innerHeight-130&&uy>.3)PN.et=360+k*960}
   const kc=$('#pcur');if(kc)kc.style.transform=`translate(${PN.x}px,${PN.y}px)`;const tg=padTarget();padRing(tg);kc?.classList.toggle('hv',!!tg);
   if(ev(0))padAct();if(ev(1))padBack();if(ev(3)){const q=$('#q');if(q){padFocus(q);oskOpen(q)}else{location.hash='#/';setTimeout(()=>{const q=$('#q');if(q){padFocus(q);oskOpen(q)}},500)}}
   if(ev(9)){location.hash='#/';scrollTo({top:0,behavior:'smooth'})}if(ev(4))scrollBy({top:-innerHeight*.7,behavior:'smooth'});if(ev(5))scrollBy({top:innerHeight*.7,behavior:'smooth'});
-  if(Math.abs(a[3])>.3)scrollBy(0,a[3]*22);if(b[6]||b[7])scrollBy(0,(b[7]?1:-1)*26)}
- PN.pb=b}catch{}},16);
+  }
+ if(!oskOn())padScroll(a,b);else PN.sv=0;PN.et=0;PN.pb=b}catch{}})();
 
 /* ---- quick search: header button, bottom-nav tab, '/' and Ctrl/Cmd+K ---- */
 document.head.insertAdjacentHTML('beforeend','<style>#q::-webkit-search-cancel-button{display:none}#q:placeholder-shown~.sclr{display:none}</style>');
