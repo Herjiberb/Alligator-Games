@@ -43,4 +43,12 @@ window.AG_ACHIEVEMENTS = [
   { id:'questionably-slivered-quicksilver', game:'sanguine-descent', name:'Questionably Slivered Quicksilver', desc:'Defeat Quicksilver without taking a single hit. Thread every faster attack, outrun the magnetic shards, and leave only a flawless silver afterimage.', img:'achievements/questionably-slivered-quicksilver.png', tokens:60 },
   { id:'menu-mortar', game:'sanguine-descent', name:'Menu Mortar', desc:'Survive Dread Stacker all the way to Wave 50. Keep the crooked tower together through its nastiest late-game drops; when the stack finally fails, the hidden mortar is yours.', img:'achievements/menu-mortar.png', tokens:5 },
   { id:'stacked-soil', game:'sanguine-descent', name:'Stacked Soil', desc:'Master the Dread Stacker rhythm through the full climb. Control the tower at the edge of collapse, then finish the run and claim the dirt left underneath.', img:'achievements/stacked-soil.png', tokens:10 },
+   // Rogue Ladybird
+  { id:'poo-stinker', game:'rogue-ladybird', name:'Poo Stinker', desc:'Defeat the Dung Beetle Brute and put an end to its filthy rampage.', img:'achievements/poo-stinker.png', tokens:5 },
+  { id:'im-david', game:'rogue-ladybird', name:"I'm David", desc:'Defeat the mighty Goliath Beetle. Turns out size does not matter.', img:'achievements/im-david.png', tokens:10 },
+  { id:'butterflames', game:'rogue-ladybird', name:'Butterflames', desc:'Defeat the Monarch Butterfly and extinguish its fiery reign.', img:'achievements/butterflames.png', tokens:15 },
+  { id:'raw-and-wriggling', game:'rogue-ladybird', name:'Raw and Wriggling', desc:'Take down the Earthworm. A truly slimy opponent, but no match for you.', img:'achievements/raw-and-wriggling.png', tokens:20 },
+  { id:'big-boy-ascared', game:'rogue-ladybird', name:'Big Boy Ascared', desc:'Defeat the Giant Hornet and prove that even the biggest sting can be silenced.', img:'achievements/big-boy-ascared.png', tokens:25 },
+  { id:'praying-for-mercy', game:'rogue-ladybird', name:'Praying for Mercy', desc:'Defeat the Praying Mantis. This predator has finally met its match.', img:'achievements/praying-for-mercy.png', tokens:30 },
+  { id:'too-many-legs', game:'rogue-ladybird', name:'Too Many Legs', desc:'Defeat the Giant Centipede and put an end to its many-legged reign of terror.', img:'achievements/too-many-legs.png', tokens:35 },
 ];
