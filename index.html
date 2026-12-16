@@ -1453,7 +1453,7 @@ const achStrip=g=>{const l=achG(g.id);if(!l.length)return'';const e=l.filter(a=>
  return`<div id="gach" class="pn p-3 mt-3"><div class="flex items-center gap-2 mb-2"><h2 class="font-bold flex-1 text-base">Achievements <span class="text-[var(--mu)] font-normal text-sm">${e.length}/${l.length}</span></h2><a href="#/ach" class="text-xs text-[var(--ac)]">All</a><button class="chip" data-a="achsc" data-d="-1" aria-label="Scroll left">‹</button><button class="chip" data-a="achsc" data-d="1" aria-label="Scroll right">›</button></div><div id="gachs" class="flex gap-2.5 overflow-x-auto snap-x pb-1" style="scrollbar-width:thin;-webkit-overflow-scrolling:touch">${l.map(card).join('')}</div></div>`};
 const _gp2=gpage;gpage=function(g){let s=_gp2(g);try{if(g&&achG(g.id).length){const k=h(g.desc)+'</div></div>',i=s.indexOf(k);if(i>=0)s=s.slice(0,i+k.length)+achStrip(g)+s.slice(i+k.length);if(window.AGX&&window.AGX.S())achLoad().then(()=>{const el=$('#gach');if(el)el.outerHTML=achStrip(g)})}}catch(e){console.warn('ach strip',e)}return s};
 const AIBAN=()=>{const l=V().filter(g=>g.ai&&!up(g));return`<section class="aiban mt-5"><div class="aib-in"><div class="aib-l">${LOGO}</div><div class="min-w-0 flex-1" style="min-width:220px"><div class="text-xs font-bold tracking-widest text-[var(--ac)]">NEW · ALLIGATOR INTEGRATED</div><h2 class="dp text-2xl font-extrabold gt" style="margin:2px 0;border:0;padding:0">Games that talk to the launcher</h2><p class="text-[var(--mu)] text-sm">Play select games here and unlock perks the browser alone can't give: a live runtime link, screenshots, practice tools and more. Built to keep working on new game versions.</p></div>${l.length?`<div class="flex gap-2">${l.slice(0,3).map(g=>`<a href="#/game/${g.id}"><img class="w-24 aspect-video object-cover rounded-lg border border-white/10" src="${cov(g)}"></a>`).join('')}</div>`:'<span class="chip on">First games coming soon</span>'}</div></section>`};
-const AIPANEL=g=>`<div class="pn p-4" style="border-color:#3ddc8466;background:linear-gradient(120deg,#3ddc8418,var(--pn))"><div class="flex items-center gap-2"><span class="w-8 h-8 block">${LOGO}</span><div><b class="dp gt text-lg leading-tight">Alligator Integrated</b><div class="text-xs text-[var(--mu)]">Extra perks when played in this launcher</div></div></div><ul class="text-sm text-[var(--mu)] mt-3 list-disc pl-5 space-y-0.5"><li>Live runtime link</li><li>Screenshots and runtime scan</li><li>More perks added as the game is integrated</li></ul></div>`;
+const AIPANEL=g=>`<div class="pn p-4" style="border-color:#3ddc8466;background:linear-gradient(120deg,#3ddc8418,var(--pn))"><div class="flex items-center gap-2"><span class="w-8 h-8 block">${LOGO}</span><div><b class="dp gt text-lg leading-tight">Alligator Integrated</b><div class="text-xs text-[var(--mu)]">Extra perks when played in this launcher</div></div></div><ul class="text-sm text-[var(--mu)] mt-3 list-disc pl-5 space-y-0.5"><li>Live runtime link</li><li>Screenshots and runtime scan</li><li>Cloud Saves (3 slots, free account)</li><li>More perks added as the game is integrated</li></ul></div>`;
 
 const _home=home;home=function(r){_home(r);const q=$('#q');if(q&&!$('.aiban'))q.parentElement.insertAdjacentHTML('beforebegin',AIBAN())};
 const _res=res;res=function(){_res();const r=$('#res');if(r&&!F.q&&!F.cat&&!F.st){const s=row('Alligator Integrated','Extra perks that only work in this launcher',V().filter(g=>g.ai&&!up(g)));if(s){r.insertAdjacentHTML('afterbegin',s);obs()}}};
@@ -1700,7 +1700,7 @@ window.acDecor=()=>{const b=$('[data-a=prof]');if(!b)return;document.querySelect
 /* ---- UI ---- */
 const inp=(id,l,t='text',x='',v='')=>`<label class="aL">${l}</label><input id="${id}" type="${t}" value="${h(v)}" ${x} class="ai">`,val=id=>($('#'+id)?.value||'').trim(),
 tabs=r=>`<div class="seg">${[['/account','Account'],['/community','Community']].map(([p,t])=>`<a href="#${p}" class="${r==p?'on':''}">${t}</a>`).join('')}</div>`,
-PERKS=['Sync play time and stats across all your devices (progress is not included)','Likes and recommendations follow your account','Old device time syncs once and is never counted twice','Name your account','Browse and search the community','Follow players and compare stats and liked games','Achievements sync too, merged and never lost','See which players you follow are playing right now','Alligator Games icon for everyone'];
+PERKS=['Sync play time and stats across all your devices (progress is not included)','Likes and recommendations follow your account','Old device time syncs once and is never counted twice','Name your account','Browse and search the community','Follow players and compare stats and liked games','Achievements sync too, merged and never lost','See which players you follow are playing right now','Alligator Games icon for everyone','Cloud Saves: 3 cloud save slots in Alligator Integrated games, swap with your local slots'];
 const age=d=>{const a=new Date(d),n=new Date();return n.getFullYear()-a.getFullYear()-(n<new Date(n.getFullYear(),a.getMonth(),a.getDate())?1:0)};
 const out=(msg)=>`<div class="max-w-[900px] mx-auto px-4 py-6"><h1 class="text-3xl font-extrabold mb-1">Alligator account</h1><p class="text-[var(--mu)] mb-4">${msg||'Free, quick, and no email verification.'}</p><div class="grid md:grid-cols-2 gap-4 mb-4"><div class="pn p-5"><div class="flex items-center gap-3 mb-2"><span class="w-10 h-10 block">${LOGO}</span><h2 class="text-xl font-extrabold">Free</h2></div><ul class="list-disc pl-5 text-sm space-y-1">${PERKS.map(p=>`<li>${p}</li>`).join('')}</ul></div>
 <div class="pn p-5" style="opacity:.85"><div class="flex items-center gap-3 mb-2"><span class="w-10 h-10 block">${LOGO}</span><h2 class="text-xl font-extrabold">Premier</h2><span class="chip on">Coming soon</span></div><ul class="list-disc pl-5 text-sm space-y-1">${['All Free Features','Special Icons and Cosmetics','Early Access to Certain Games','Exclusive Access to Certain Games','Multiplayer on Certain Games','Game Chat'].map(p=>`<li>${p}</li>`).join('')}</ul></div></div>
@@ -1785,4 +1785,33 @@ setTimeout(async()=>{if(S){try{await pull();try{npRe()}catch{}refreshPres(1);if(
  document.body.insertAdjacentHTML('beforeend',`<div id="agb" class="pn p-4 agb"><div class="flex gap-2 items-center mb-2"><span class="w-8 h-8 block">${LOGO}</span><b>Free Alligator account</b></div><div class="text-xs text-[var(--mu)] mb-3">Sync stats and likes across devices, follow players and compare games.</div><div class="flex gap-2"><button class="btn" data-a="aopen">Get started</button><button class="chip" data-a="ahide">Later</button></div></div>`)},4000);
 })();
 
+</script><script>
+/* Alligator Integrated v2: launcher bridge + Cloud Saves (3 slots/game, strict size cap, deflate-compressed) */
+(()=>{
+const CAP=8192,RAW=65536,T='/rest/v1/ag_cloud_saves';
+const zip=async s=>{const u=new Uint8Array(await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let b='';for(let i=0;i<u.length;i+=8192)b+=String.fromCharCode(...u.subarray(i,i+8192));return[btoa(b),u.length]};
+const unz=async z=>new Response(new Blob([Uint8Array.from(atob(z),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+const S=()=>window.AGX&&AGX.S&&AGX.S();
+addEventListener('message',async e=>{
+ const d=e.data;if(!d||!['hello','cloud','account'].includes(d.ag))return;
+ const f=document.getElementById('gf');if(!f||e.source!==f.contentWindow)return;
+ let g;try{g=gm(CUR)}catch{}if(!g||!g.ai)return;
+ const r=o=>{try{e.source.postMessage({ag:'r',id:d.id,...o},'*')}catch{}};
+ if(d.ag=='hello')return r({ok:1,v:2,signed:!!S(),cap:CAP});
+ if(d.ag=='account'){window.open(location.href.split('#')[0]+'#/account','_blank','noopener');return}
+ if(!S())return r({ok:0,err:'Sign in to use Cloud Saves'});
+ const slot=d.slot|0,q=`?game=eq.${encodeURIComponent(CUR)}&user_id=eq.${S().id}`;
+ try{
+  if(d.op=='list'){const rows=await AGX.api(`${T}?select=slot,level,bytes&game=eq.${encodeURIComponent(CUR)}&user_id=eq.${S().id}`);return r({ok:1,rows:rows||[]})}
+  if(slot<1||slot>3)return r({ok:0,err:'Bad slot'});
+  if(d.op=='get'){const x=await AGX.api(`${T}${q}&select=z&slot=eq.${slot}`);return r({ok:1,json:x&&x[0]?await unz(x[0].z):null})}
+  if(d.op=='del'){await AGX.api(`${T}${q}&slot=eq.${slot}`,{m:'DELETE'});return r({ok:1})}
+  if(d.op=='put'){const j=d.json;if(typeof j!='string'||j.length>RAW)return r({ok:0,err:'Save too large'});JSON.parse(j);
+   const[z,n]=await zip(j);if(n>CAP)return r({ok:0,err:`Save too large (${n} B, max ${CAP} B)`});
+   await AGX.api(`${T}?on_conflict=user_id,game,slot`,{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},b:{user_id:S().id,game:CUR,slot,level:String(d.level||'').replace(/[^\w-]/g,'').slice(0,24),z,bytes:n,updated_at:new Date().toISOString()}});
+   return r({ok:1,bytes:n})}
+  r({ok:0,err:'Unknown op'})
+ }catch(err){r({ok:0,err:/ag_cloud_saves|relation|404/.test(err.message)?'Cloud Saves is not set up on the server yet':err.message})}
+});
+})();
 </script></body></html>
